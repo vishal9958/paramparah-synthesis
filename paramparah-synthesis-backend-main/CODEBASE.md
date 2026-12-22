@@ -45,6 +45,19 @@ consumes it. See §5.
 | Deck rendering | `python-pptx` (native PPTX shapes/charts, not images) |
 | Blob storage | Azure Blob Storage (deck downloads) |
 
+### Render deployment
+
+The backend runtime is pinned to Python `3.12.8` in `.python-version`.
+Set the Render service root directory to `paramparah-synthesis-backend-main`
+and use this build command so pip prefers available binary wheels:
+
+```sh
+pip install --prefer-binary -r requirements.txt
+```
+
+`ormsgpack==1.10.0` is pinned in `requirements.txt` and provides a Linux
+CPython 3.12 wheel.
+
 ---
 
 ## 3. Repository layout
