@@ -146,9 +146,10 @@ async def fetch_auto_context(
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
         response = await client.post(settings.SEMANTIC_LAYER_AUTO_URL, json=payload)
-        if response.status_code == 404:
+        if response.status_code == 404 or response.status_code >= 500:
             log.warning(
-                "semantic_layer_service: auto context endpoint returned 404 for workspace_id=%s",
+                "semantic_layer_service: auto context endpoint returned %d for workspace_id=%s",
+                response.status_code,
                 payload["workspace_id"],
             )
             return {}
