@@ -1,8 +1,7 @@
 // src/api/fetchWithAuth.ts
 import { useAuthStore } from '../store/authStore';
 import { refreshAccessToken } from './authRefresh';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from '../config/api';
 
 const fetchWithAuth = async (url: string, options: RequestInit = {}): Promise<Response> => {
 
@@ -18,7 +17,11 @@ const fetchWithAuth = async (url: string, options: RequestInit = {}): Promise<Re
             headers.set('Content-Type', 'application/json');
         }
 
-        const response = await fetch(`${API_BASE_URL}${url}`, { ...options, headers });
+        const response = await fetch(`${API_BASE_URL}${url}`, {
+            ...options,
+            credentials: options.credentials ?? 'include',
+            headers,
+        });
 
         // --- THE CRITICAL SAFETY CHECK ---
         // Only attempt to refresh if the request fails with a 401 or 403 AND it's the FIRST attempt.

@@ -35,7 +35,7 @@ npm install
 npm run dev             # Vite dev server with HMR, http://localhost:5173
 ```
 
-Requires a `.env` with `VITE_API_BASE_URL` pointing at the backend (already includes the `/api/v1` prefix — all service/store code calls relative paths like `/conversations`, `/chat/stream`, `/ppt/generate`).
+Requires a `.env` with `VITE_API_BASE_URL` set to the backend origin. The shared API config helper adds `/api/v1` unless it is already present and strips trailing slashes. The production default is `https://paramparah-synthesis.onrender.com`; all service/store code calls relative paths like `/conversations`, `/chat/stream`, `/ppt/generate`. See `.env.example`.
 
 Other scripts:
 

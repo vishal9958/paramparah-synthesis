@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AnomalyData, AnomalyInsight, InsightsResponse } from '../types/anomaly';
-
-const WS_URL = import.meta.env.VITE_SEMANTIC_LAYER_ANOMALY_WS_URL;
-const INSIGHTS_WOKRSPACE_ID = import.meta.env.VITE_WORKSPACE_ID;
-const INSIGHTS_BASE_URL = import.meta.env.VITE_SEMANTIC_LAYER_BASE_URL + '/api/workspaces';
+import {
+    SEMANTIC_LAYER_ANOMALY_WS_URL,
+    SEMANTIC_LAYER_BASE_URL,
+    WORKSPACE_ID,
+} from '../config/api';
 
 export type WsStatus = 'connecting' | 'connected' | 'disconnected';
 
@@ -27,9 +28,13 @@ export function useAnomalyWebSocket() {
     const [selectedInsight, setSelectedInsight] = useState<AnomalyInsight | null>(null);
 
     const connectWebSocket = () => {
+        if (!SEMANTIC_LAYER_ANOMALY_WS_URL) {
+            setWsStatus('disconnected');
+            return;
+        }
         if (wsRef.current?.readyState === WebSocket.OPEN) return;
         setWsStatus('connecting');
-        const ws = new WebSocket(WS_URL);
+        const ws = new WebSocket(SEMANTIC_LAYER_ANOMALY_WS_URL);
         wsRef.current = ws;
 
         ws.onopen = () => setWsStatus('connected');
@@ -79,8 +84,11 @@ export function useAnomalyWebSocket() {
         setInsightsError(null);
 
         try {
+            if (!WORKSPACE_ID) {
+                throw new Error('VITE_WORKSPACE_ID is not configured.');
+            }
             const response = await fetch(
-                `${INSIGHTS_BASE_URL}/${INSIGHTS_WOKRSPACE_ID}/anomaly/insights`,
+                `${SEMANTIC_LAYER_BASE_URL}/api/workspaces/${WORKSPACE_ID}/anomaly/insights`,
                 {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

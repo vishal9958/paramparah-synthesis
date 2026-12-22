@@ -1,8 +1,7 @@
 // src/api/authRefresh.ts
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from '../config/api';
 
 // Shared by both HTTP clients (axios.ts's interceptor and fetchWithAuth.ts) so a
 // 401 from one client and a concurrent 401 from the other don't each independently
