@@ -1,0 +1,631 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+main{
+  overflow-x:hidden
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* src/index.css */
+
+@theme inline {
+  /* Typography */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* CogitX Brand "Purple" ramp — retinted to the neutral black/gray design
+     system. Kept under the old color-cogitx-purple names (rather than
+     renamed) so every existing usage of those utility classes across the
+     app re-themes automatically. */
+  --color-cogitx-purple: #333347;      /* was primary brand purple */
+  --color-cogitx-purple-50: #F9F9FB;
+  --color-cogitx-purple-100: #ECEDF3;
+  --color-cogitx-purple-200: #DFE0EA;
+  --color-cogitx-purple-300: #B8BAC3;
+  --color-cogitx-purple-400: #9B9DAA;
+  --color-cogitx-purple-500: #333347;  /* Main accent (was main brand purple) */
+  --color-cogitx-purple-600: #262631;
+  --color-cogitx-purple-700: #1E1F29;
+  --color-cogitx-purple-800: #171720;
+  --color-cogitx-purple-900: #14141C;
+
+  /* Light Theme Colors */
+  --color-cogitx-light: #FFFFFF;          /* Pure white background */
+  --color-cogitx-light-50: #F9FAFB;       /* Very light gray */
+  --color-cogitx-light-100: #F3F4F6;      /* Light gray */
+  --color-cogitx-light-200: #E5E7EB;      /* Light border */
+  --color-cogitx-light-300: #D1D5DB;      /* Medium light border */
+  --color-cogitx-light-sidebar: #F9F9F9;  /* Sidebar background */
+  --color-cogitx-light-card: #FFFFFF;     /* Card background */
+  --color-cogitx-light-input: #F9FAFB;    /* Input background */
+  --color-cogitx-light-border: #E5E7EB;   /* Default border */
+
+  /* Dark Theme Colors */
+  --color-cogitx-dark: #212121;           /* Very dark background */
+  --color-cogitx-dark-50: #18181B;        /* Lightest dark */
+  --color-cogitx-dark-100: #27272A;       /* Light dark */
+  --color-cogitx-dark-200: #3F3F46;       /* Medium light dark */
+  --color-cogitx-dark-300: #52525B;       /* Medium dark */
+  --color-cogitx-dark-400: #71717A;       /* Dark gray */
+  --color-cogitx-dark-500: #A1A1AA;       /* Light text on dark */
+  --color-cogitx-dark-sidebar: #171717;   /* Sidebar background */
+  --color-cogitx-dark-card: #1A1A1F;      /* Card background */
+  --color-cogitx-dark-input: #2A2A2F;     /* Input background */
+  --color-cogitx-dark-border: #404045;    /* Border color */
+
+  /* Text Colors */
+  --color-cogitx-text-light: #111827;     /* Dark text for light theme */
+  --color-cogitx-text-light-secondary: #6B7280; /* Secondary text light theme */
+  --color-cogitx-text-dark: #F9FAFB;      /* Light text for dark theme */
+  --color-cogitx-text-dark-secondary: #D1D5DB; /* Secondary text dark theme */
+
+  /* Hover Colors */
+  --color-cogitx-hover-light: #F3F4F6;    /* Light theme hover */
+  --color-cogitx-hover-dark: #374151;     /* Dark theme hover */
+
+  /* Accent Colors for AI/Tech Theme */
+  --color-cogitx-accent-cyan: #06B6D4;    /* Cyan accent */
+  --color-cogitx-accent-emerald: #10B981; /* Emerald accent */
+  --color-cogitx-accent-violet: #8B5CF6;  /* Violet accent */
+
+  /* ── Neutral design-system tokens (ported from synthesis-frontend-main) ── */
+  --color-black-10: var(--black-10);
+  --color-black-20: var(--black-20);
+  --color-black-30: var(--black-30);
+  --color-black-40: var(--black-40);
+  --color-black-50: var(--black-50);
+  --color-black-60: var(--black-60);
+  --color-black-70: var(--black-70);
+  --color-black-80: var(--black-80);
+  --color-black-90: var(--black-90);
+
+  --color-edge-1: var(--edge-1);
+  --color-edge-2: var(--edge-2);
+  --color-edge-3: var(--edge-3);
+  --color-edge-4: var(--edge-4);
+  --color-edge-5: var(--edge-5);
+  --color-edge-6: var(--edge-6);
+  --color-edge-7: var(--edge-7);
+  --color-edge-8: var(--edge-8);
+
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-description: var(--fg-description);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-app-surface: var(--app-surface);
+  --color-sidebar-surface: var(--sidebar-surface);
+  --color-card-surface: var(--card-surface);
+  --color-card-outline: var(--card-outline);
+  --color-card-hover: var(--card-hover);
+  --color-header-surface: var(--header-surface);
+
+  --color-input-surface: var(--input-surface);
+  --color-input-border: var(--input-border);
+  --color-input-border-focus: var(--input-border-focus);
+  --color-input-surface-focus: var(--input-surface-focus);
+
+  --color-menu-active: var(--menu-active);
+  --color-menu-hover: var(--menu-hover);
+
+  --color-btn-black: var(--btn-black);
+  --color-btn-black-hover: var(--btn-black-hover);
+  --color-btn-black-active: var(--btn-black-active);
+  --color-btn-outline: var(--btn-outline);
+  --color-btn-outline-hover: var(--btn-outline-hover);
+  --color-btn-outline-active: var(--btn-outline-active);
+  --color-btn-outline-border: var(--btn-outline-border);
+
+  --color-cogit-red: var(--cogit-red);
+  --color-cogit-blue: var(--cogit-blue);
+}
+
+/* Base styles and theme setup */
+:root {
+  /* Neutral design-system tokens — light values, copied from
+     synthesis-frontend-main's `.primary-theme` class. */
+  --black-10: #D5D6DC;
+  --black-20: #B8BAC3;
+  --black-30: #9B9DAA;
+  --black-40: #7E8091;
+  --black-50: #616278;
+  --black-60: #45455E;
+  --black-70: #333347;
+  --black-80: #262631;
+  --black-90: #14141C;
+
+  --edge-1: #F9F9FB;
+  --edge-2: #ECEDF3;
+  --edge-3: #DFE0EA;
+  --edge-4: #F1F2F6;
+  --edge-5: #2B2B38;
+  --edge-6: #323243;
+  --edge-7: #2E2E3E;
+  --edge-8: #2C2C3C;
+
+  --fg-primary: #262631;
+  --fg-description: #616278;
+  --fg-muted: #7E8091;
+
+  --app-surface: #F6F7F9;
+  --sidebar-surface: #ECEDF3;
+  --card-surface: #ECEDF3;
+  --card-outline: #DFE0EA;
+  --card-hover: #B8BAC3;
+  --header-surface: #FFFFFF;
+
+  --input-surface: #F1F2F6;
+  --input-border: #DFE0EA;
+  --input-border-focus: #9B9DAA;
+  --input-surface-focus: #ECEDF3;
+
+  --menu-active: #FFFFFF;
+  --menu-hover: #DFE0EA;
+
+  --btn-black: #333347;
+  --btn-black-hover: #14141C;
+  --btn-black-active: #333347;
+  --btn-outline: #F1F2F6;
+  --btn-outline-hover: #ECEDF3;
+  --btn-outline-active: #14141C;
+  --btn-outline-border: #D5D6DC;
+
+  --cogit-red: #F03D3D;
+  --cogit-blue: #2563EB;
+
+  /* Data-visual accent and period ramp (the answer card's charts, src/components/chat/formats/theme.ts):
+     the brand slate in the light theme, a light grey in the dark one, so a line or bar reads on both cards.
+     The ramp runs oldest -> newest, the newest being the most prominent. */
+  --viz-accent: #333347;
+  --viz-ramp-1: #C9CBD6;
+  --viz-ramp-2: #9B9DAA;
+  --viz-ramp-3: #616278;
+  --viz-ramp-4: #262631;
+
+  /* Default to light theme */
+  --bg-primary: var(--app-surface);
+  --bg-secondary: var(--sidebar-surface);
+  --bg-card: var(--header-surface);
+  --bg-input: var(--input-surface);
+  --bg-hover: var(--menu-hover);
+  --border-color: var(--edge-3);
+  --text-primary: var(--fg-primary);
+  --text-secondary: var(--fg-muted);
+}
+
+/* Dark theme variables */
+.dark {
+  /* Neutral design-system tokens — dark values, derived from the app's
+     existing dark palette so dark mode stays consistent with the new
+     neutral light theme (the reference design has no dark mode of its own). */
+  --black-10: #3F3F46;
+  --black-20: #52525B;
+  --black-30: #71717A;
+  --black-40: #A1A1AA;
+  --black-50: #D1D5DB;
+  --black-60: #E5E7EB;
+  --black-70: #45455E;
+  --black-80: #52525B;
+  --black-90: #F9FAFB;
+
+  --edge-1: #27272A;
+  --edge-2: #2A2A2F;
+  --edge-3: #404045;
+  --edge-4: #3F3F46;
+  --edge-5: #3F3F46;
+  --edge-6: #52525B;
+  --edge-7: #404045;
+  --edge-8: #3F3F46;
+
+  --fg-primary: #F9FAFB;
+  --fg-description: #D1D5DB;
+  --fg-muted: #A1A1AA;
+
+  --app-surface: #212121;
+  --sidebar-surface: #171717;
+  --card-surface: #1A1A1F;
+  --card-outline: #404045;
+  --card-hover: #52525B;
+  --header-surface: #1A1A1F;
+
+  --input-surface: #2A2A2F;
+  --input-border: #404045;
+  --input-border-focus: #71717A;
+  --input-surface-focus: #27272A;
+
+  --menu-active: #27272A;
+  --menu-hover: #374151;
+
+  --btn-black: #45455E;
+  --btn-black-hover: #616278;
+  --btn-black-active: #333347;
+  --btn-outline: #27272A;
+  --btn-outline-hover: #2A2A2F;
+  --btn-outline-active: #404045;
+  --btn-outline-border: #52525B;
+
+  --cogit-red: #F03D3D;
+  --cogit-blue: #3B82F6;
+
+  --viz-accent: #D1D5DB;
+  --viz-ramp-1: #52525B;
+  --viz-ramp-2: #71717A;
+  --viz-ramp-3: #A1A1AA;
+  --viz-ramp-4: #F3F4F6;
+
+  --bg-primary: var(--app-surface);
+  --bg-secondary: var(--sidebar-surface);
+  --bg-card: var(--header-surface);
+  --bg-input: var(--input-surface);
+  --bg-hover: var(--menu-hover);
+  --border-color: var(--edge-3);
+  --text-primary: var(--fg-primary);
+  --text-secondary: var(--fg-muted);
+}
+
+/* Utility classes for semantic usage */
+@layer utilities {
+  /* Background utilities */
+  .bg-primary { background-color: var(--bg-primary); }
+  .bg-secondary { background-color: var(--bg-secondary); }
+  .bg-card { background-color: var(--bg-card); }
+  .bg-input { background-color: var(--bg-input); }
+  .bg-hover { background-color: var(--bg-hover); }
+  
+  /* Text utilities */
+  .text-primary { color: var(--text-primary); }
+  .text-secondary { color: var(--text-secondary); }
+  
+  /* Border utilities */
+  .border-default { border-color: var(--border-color); }
+  
+  /* CogitX Purple utilities */
+  .bg-cogitx-purple { background-color: var(--color-cogitx-purple-500); }
+  .bg-cogitx-purple-hover { background-color: var(--color-cogitx-purple-600); }
+  .text-cogitx-purple { color: var(--color-cogitx-purple-500); }
+  .border-cogitx-purple { border-color: var(--color-cogitx-purple-500); }
+  
+  /* Gradient utilities for modern AI aesthetic */
+  .bg-cogitx-gradient {
+    background: linear-gradient(135deg, var(--color-cogitx-purple-500), var(--color-cogitx-accent-violet));
+  }
+  
+  .bg-cogitx-gradient-subtle {
+    background: linear-gradient(135deg, var(--color-cogitx-purple-50), var(--color-cogitx-purple-100));
+  }
+  
+  .dark .bg-cogitx-gradient-subtle {
+    background: linear-gradient(135deg, var(--color-cogitx-dark-100), var(--color-cogitx-dark-200));
+  }
+  
+  /* Hover utilities */
+  .hover\:bg-hover:hover { background-color: var(--bg-hover); }
+  .hover\:bg-cogitx-purple-hover:hover { background-color: var(--color-cogitx-purple-600); }
+  
+  /* Focus ring for accessibility */
+  .focus-ring-cogitx {
+    @apply focus:outline-none focus:ring-2 focus:ring-cogitx-purple-500 focus:ring-offset-2;
+  }
+  
+  .focus-ring-cogitx-dark {
+    @apply focus:outline-none focus:ring-2 focus:ring-cogitx-purple-500 focus:ring-offset-2 focus:ring-offset-gray-800;
+  }
+
+  /* CogitX Custom Scrollbar - Light Theme */
+  .scrollbar-cogitx {
+    /* Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-cogitx-light-300) var(--color-cogitx-light-100);
+  }
+  
+  /* Webkit browsers (Chrome, Safari, Edge) */
+  .scrollbar-cogitx::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .scrollbar-cogitx::-webkit-scrollbar-track {
+    background: var(--color-cogitx-light-100);
+    border-radius: 8px;
+  }
+  
+  .scrollbar-cogitx::-webkit-scrollbar-thumb {
+    background: var(--color-cogitx-light-300);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+  }
+  
+  .scrollbar-cogitx::-webkit-scrollbar-thumb:hover {
+    background: var(--color-cogitx-purple-400);
+  }
+  
+  .scrollbar-cogitx::-webkit-scrollbar-corner {
+    background: var(--color-cogitx-light-100);
+  }
+
+  /* CogitX Custom Scrollbar - Dark Theme */
+  .dark .scrollbar-cogitx {
+    /* Firefox */
+    scrollbar-color: var(--color-cogitx-dark-300) var(--color-cogitx-dark-100);
+  }
+  
+  .dark .scrollbar-cogitx::-webkit-scrollbar-track {
+    background: var(--color-cogitx-dark-100);
+  }
+  
+  .dark .scrollbar-cogitx::-webkit-scrollbar-thumb {
+    background: var(--color-cogitx-dark-300);
+  }
+  
+  .dark .scrollbar-cogitx::-webkit-scrollbar-thumb:hover {
+    background: var(--color-cogitx-purple-400);
+  }
+  
+  .dark .scrollbar-cogitx::-webkit-scrollbar-corner {
+    background: var(--color-cogitx-dark-100);
+  }
+
+  /* Alternative: Purple accent scrollbar */
+  .scrollbar-cogitx-purple {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-cogitx-purple-400) var(--color-cogitx-light-100);
+  }
+  
+  .scrollbar-cogitx-purple::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  .scrollbar-cogitx-purple::-webkit-scrollbar-track {
+    background: var(--color-cogitx-light-100);
+    border-radius: 8px;
+  }
+  
+  .scrollbar-cogitx-purple::-webkit-scrollbar-thumb {
+    background: var(--color-cogitx-purple-400);
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+  }
+  
+  .scrollbar-cogitx-purple::-webkit-scrollbar-thumb:hover {
+    background: var(--color-cogitx-purple-500);
+  }
+  
+  .dark .scrollbar-cogitx-purple {
+    scrollbar-color: var(--color-cogitx-purple-400) var(--color-cogitx-dark-100);
+  }
+  
+  .dark .scrollbar-cogitx-purple::-webkit-scrollbar-track {
+    background: var(--color-cogitx-dark-100);
+  }
+
+  /* Thin scrollbar variant */
+  .scrollbar-cogitx-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-cogitx-light-300) transparent;
+  }
+  
+  .scrollbar-cogitx-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .scrollbar-cogitx-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-cogitx-thin::-webkit-scrollbar-thumb {
+    background: var(--color-cogitx-light-300);
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+  }
+  
+  .scrollbar-cogitx-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--color-cogitx-purple-400);
+  }
+  
+  .dark .scrollbar-cogitx-thin {
+    scrollbar-color: var(--color-cogitx-dark-300) transparent;
+  }
+  
+  .dark .scrollbar-cogitx-thin::-webkit-scrollbar-thumb {
+    background: var(--color-cogitx-dark-300);
+  }
+
+  /* AI-themed glow effects */
+  .glow-cogitx {
+    box-shadow: 0 0 20px rgba(51, 51, 71, 0.3);
+  }
+
+  .glow-cogitx-hover:hover {
+    box-shadow: 0 0 30px rgba(51, 51, 71, 0.5);
+    transition: box-shadow 0.3s ease;
+  }
+  
+  /* Neural network inspired animations */
+  .pulse-cogitx {
+    animation: pulse-purple 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  @keyframes pulse-purple {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+}
+
+/* Enhanced blur overlay for modern AI aesthetic */
+.blur-overlay {
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+  background: linear-gradient(135deg,
+    rgba(51, 51, 71, 0.1),
+    rgba(0, 0, 0, 0.8)
+  );
+}
+
+.dark .blur-overlay {
+  background: linear-gradient(135deg,
+    rgba(51, 51, 71, 0.2),
+    rgba(0, 0, 0, 0.9)
+  );
+}
+
+/* Typewriter cursor with CogitX purple */
+.typewriter-cursor {
+    display: inline-block;
+    background-color: var(--color-cogitx-purple-500);
+    width: 2px;
+    height: 1.2em;
+    margin-left: 2px;
+    animation: blink-purple 1s infinite;
+    vertical-align: text-top;
+}
+
+@keyframes blink-purple {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+@keyframes shrinkWidth {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+/* Additional AI-themed animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+
+.shimmer-effect {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(51, 51, 71, 0.2),
+    transparent
+  );
+  background-size: 200px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Neural network connection lines */
+.neural-lines {
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(51, 51, 71, 0.1) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(51, 51, 71, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.typewriter-cursor {
+    display: inline-block;
+    background-color: #333;
+    width: 2px;
+    height: 1.2em;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+    vertical-align: text-top;
+}
+
+@keyframes blink {
+    0%, 50% {
+        opacity: 1;
+    }
+    51%, 100% {
+        opacity: 0;
+    }
+}
+
+@keyframes shrinkWidth {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+
+/* 1. Main Container & Background */
+.react-datepicker {
+  font-family: inherit !important;
+  background-color: var(--bg-card) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 2. Header (Month/Year) */
+.react-datepicker__header {
+  background-color: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.react-datepicker__current-month, 
+.react-datepicker__day-name {
+  color: var(--text-primary) !important;
+}
+
+/* 3. Days */
+.react-datepicker__day {
+  color: var(--text-primary) !important;
+  border-radius: 9999px !important; /* Circle */
+}
+
+.react-datepicker__day:hover {
+  background-color: var(--bg-hover) !important;
+}
+
+/* 4. Selected Range */
+.react-datepicker__day--selected,
+.react-datepicker__day--range-start,
+.react-datepicker__day--range-end {
+  background-color: var(--color-cogitx-purple-500) !important;
+  color: #000 !important; /* Black text on gold for readability */
+  font-weight: bold !important;
+}
+
+/* 5. Range Middle (In between days) */
+.react-datepicker__day--in-range {
+  background-color: var(--color-cogitx-purple-100) !important; /* Light gold background */
+  color: #000 !important;
+}
+
+/* 6. Dark Mode specific overrides for range middle */
+.dark .react-datepicker__day--in-range {
+  background-color: rgba(212, 175, 55, 0.2) !important; /* Transparent Gold */
+  color: #fff !important;
+}
+
+/* 7. Arrows */
+.react-datepicker__navigation-icon::before {
+  border-color: var(--text-secondary) !important;
+}
+
+/* 8. Today's date */
+.react-datepicker__day--keyboard-selected {
+  background-color: transparent !important;
+  border: 1px solid var(--color-cogitx-purple-500) !important;
+}
+
+/* The period picker's date fields: the browser draws the calendar and its icon in the theme's colours. */
+.period-date-input {
+  color-scheme: light;
+}
+
+.dark .period-date-input {
+  color-scheme: dark;
+}

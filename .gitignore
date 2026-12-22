@@ -1,0 +1,27 @@
+# Local environment files and credentials
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+
+# Python virtual environments and caches
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+
+# Node dependencies and build output
+**/node_modules/
+**/dist/
+**/coverage/
+
+# Local credentials, certificates, and database backup
+**/.secrets/
+**/secrets/
+**/*.secret
+**/*.secrets
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/inventory_items.sql
