@@ -21,6 +21,7 @@ Configuration is read from app.core.config.settings:
 """
 
 import logging
+import os
 import httpx
 from typing import Any, Dict, Optional
 
@@ -32,9 +33,18 @@ log = logging.getLogger(__name__)
 _TIMEOUT_SECONDS = 60
 
 
+def _workspace_id() -> str:
+    default_workspace_id = "11111111-1111-1111-1111-111111111111"
+    return (
+        str(settings.WORKSPACE_ID or "").strip()
+        or os.getenv("DEFAULT_WORKSPACE_ID", default_workspace_id).strip()
+        or default_workspace_id
+    )
+
+
 def _context_payload(question: str, document_name: Optional[str] = None) -> Dict[str, Any]:
     payload = {
-        "workspace_id": settings.WORKSPACE_ID,
+        "workspace_id": _workspace_id(),
         "question": question,
         "mcp_token": settings.SEMANTIC_LAYER_API_KEY,
     }
@@ -58,7 +68,7 @@ async def fetch_structured_context(
 
     log.info(
         "semantic_layer_service: structured context for question=%r workspace_id=%s",
-        question, settings.WORKSPACE_ID,
+        question, _workspace_id(),
     )
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
@@ -96,7 +106,7 @@ async def fetch_unstructured_context(
 
     log.info(
         "semantic_layer_service: unstructured context for question=%r workspace_id=%s document_name=%s",
-        question, settings.WORKSPACE_ID, document_name,
+        question, _workspace_id(), document_name,
     )
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
@@ -131,11 +141,17 @@ async def fetch_auto_context(
 
     log.info(
         "semantic_layer_service: auto context for question=%r workspace_id=%s",
-        question, settings.WORKSPACE_ID,
+        question, _workspace_id(),
     )
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
         response = await client.post(settings.SEMANTIC_LAYER_AUTO_URL, json=payload)
+        if response.status_code == 404:
+            log.warning(
+                "semantic_layer_service: auto context endpoint returned 404 for workspace_id=%s",
+                payload["workspace_id"],
+            )
+            return {}
         response.raise_for_status()
 
     data = response.json()
@@ -156,12 +172,12 @@ async def search_documents(query: str = "") -> list[dict]:
       {document_id, filename, source_id, doc_type, page_count}
     """
     payload = {
-        "workspace_id": settings.WORKSPACE_ID,
+        "workspace_id": _workspace_id(),
         "query": query,
         "mcp_token": settings.SEMANTIC_LAYER_API_KEY,
     }
 
-    log.info("semantic_layer_service: searching documents query=%r workspace_id=%s", query, settings.WORKSPACE_ID)
+    log.info("semantic_layer_service: searching documents query=%r workspace_id=%s", query, payload["workspace_id"])
 
     async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
         response = await client.post(settings.SEMANTIC_LAYER_DOCUMENTS_SEARCH_URL, json=payload)

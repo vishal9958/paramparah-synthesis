@@ -130,9 +130,13 @@ class Settings(BaseSettings):
     )
     SEMANTIC_LAYER_API_KEY: str = os.getenv("SEMANTIC_LAYER_API_KEY", "")
 
-    # Workspace scoping for the structured/unstructured/auto context endpoints.
-    # Must be set in .env — no sensible default across environments.
-    WORKSPACE_ID: str = os.getenv("WORKSPACE_ID", "")
+    # Workspace scoping for the semantic-layer endpoints. Use the environment-specific
+    # default when WORKSPACE_ID is not configured.
+    WORKSPACE_ID: str = (
+        os.getenv("WORKSPACE_ID", "").strip()
+        or os.getenv("DEFAULT_WORKSPACE_ID", "").strip()
+        or "11111111-1111-1111-1111-111111111111"
+    )
 
     # Azure Blob Storage — generated PPTX decks are uploaded here (see
     # app.utils.blob_storage). Either AZURE_STORAGE_CONNECTION_STRING, or
