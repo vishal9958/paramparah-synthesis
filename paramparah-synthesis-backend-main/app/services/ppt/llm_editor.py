@@ -5,9 +5,8 @@ tools that correspond 1:1 to the allowed edit operations in deck_edits.py.
 Anything the user asks for that falls outside that set must be reported through
 the `reject_out_of_scope` tool, which produces a warning rather than a change.
 
-Uses the app's existing large-llm Azure OpenAI deployment (see
-app.core.config.settings / app.utils.llm_factory) — no separate LLM
-configuration needed for the deck-edit layer.
+Uses the app's configured primary LLM through app.utils.llm_factory — no
+separate LLM configuration is needed for the deck-edit layer.
 
 Usage:
     from app.services.ppt.llm_editor import apply_prompt
@@ -19,6 +18,7 @@ import json
 
 from app.core.config import settings
 from app.services.ppt import deck_edits
+from app.utils.llm_factory import get_reasoning_llm
 
 SCOPE_DESCRIPTION = (
     "titles, headlines, chart type swaps, recoloring graphs, renaming chart "
@@ -131,32 +131,17 @@ def _tools():
     ]
 
 
-# ── provider client ─────────────────────────────────────────────────────────
-
-def _client_and_model(model_override=None):
-    """Azure OpenAI client using the app's existing large-llm deployment."""
-    from openai import AzureOpenAI
-
-    if not (settings.AZURE_OPENAI_API_BASE and settings.AZURE_OPENAI_API_KEY):
-        raise RuntimeError(
-            'Azure OpenAI not configured: set AZURE_OPENAI_API_BASE and '
-            'AZURE_OPENAI_API_KEY.'
-        )
-    client = AzureOpenAI(
-        api_key=settings.AZURE_OPENAI_API_KEY,
-        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
-        api_version=settings.AZURE_OPENAI_MODEL_API_VERSION,
-    )
-    model = model_override or settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME
-    return client, model
-
-
 def apply_prompt(ir, prompt, model=None):
     """Interpret `prompt` and apply in-scope edits to `ir` (mutated in place).
 
     Returns {"ir", "applied": [str], "warnings": [str], "model": str}.
     """
-    client, model_name = _client_and_model(model)
+    llm = get_reasoning_llm(temperature=0, model_override=model).bind_tools(_tools())
+    model_name = model or (
+        settings.GEMINI_MODEL
+        if settings.GEMINI_API_KEY
+        else settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME
+    )
 
     user = (
         "Deck summary (JSON):\n"
@@ -164,24 +149,23 @@ def apply_prompt(ir, prompt, model=None):
         + "\n\nUser request:\n" + prompt
     )
 
-    resp = client.chat.completions.create(
-        model=model_name,
-        temperature=0,
-        messages=[
-            {'role': 'system', 'content': SYSTEM_PROMPT},
-            {'role': 'user', 'content': user},
-        ],
-        tools=_tools(),
-        tool_choice='auto',
-    )
+    resp = llm.invoke([
+        ("system", SYSTEM_PROMPT),
+        ("human", user),
+    ])
 
     applied, warnings = [], []
-    tool_calls = resp.choices[0].message.tool_calls or []
+    tool_calls = resp.tool_calls or []
     for tc in tool_calls:
-        name = tc.function.name
-        try:
-            args = json.loads(tc.function.arguments or '{}')
-        except json.JSONDecodeError:
+        name = tc.get('name') or 'unknown'
+        args = tc.get('args', {})
+        if not isinstance(args, dict):
+            try:
+                args = json.loads(args or '{}')
+            except (TypeError, json.JSONDecodeError):
+                warnings.append(f'{name}: could not parse arguments')
+                continue
+        if not isinstance(args, dict):
             warnings.append(f'{name}: could not parse arguments')
             continue
         if name == 'reject_out_of_scope':

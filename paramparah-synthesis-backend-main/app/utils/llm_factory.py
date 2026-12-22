@@ -1,31 +1,14 @@
-# app/utils/llm_factory.py
 """
 Central factory for every LLM instance used across the graph/services.
 
-One Azure OpenAI deployment, plus one optional Sonnet override:
-
-  large llm (AZURE_OPENAI_LLM_DEPLOYMENT_NAME) — the default model for
-    everything: conversation title generation, intent classification +
-    query rewriting, SQL generation, chart config generation, opening
-    summary/insights streaming, why-reframe, why-planner, why-synthesizer.
-
-  Sonnet (AZURE_SONET_*) — optional override for the two "structured"
-    tasks (SQL generation, why-planner), controlled by settings.USE_SONNET_MODEL.
-    When false, those tasks fall back to the large llm deployment.
-
-Three functions:
-
-  get_structured_llm() — SQL generation, why-planner. Sonnet when
-                          USE_SONNET_MODEL=true, else the large llm.
-  get_reasoning_llm()  — everything else that isn't SQL gen/why-planner:
-                          conversation titles, intent classification, chart
-                          config, why-reframe, why-synthesizer. Always the
-                          large llm.
-  get_streaming_llm()  — opening summary/insights, conversational and
-                          document-answer streaming. Always the large llm,
-                          with streaming enabled.
+Gemini is the primary chat model. Azure OpenAI is used when no Gemini API key
+is configured, while Azure AI Foundry Sonnet remains an opt-in structured-task
+override.
 """
+from typing import Optional
+
 import httpx
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import AzureChatOpenAI
 
 from app.core.config import settings
@@ -34,19 +17,86 @@ from app.utils.azure_foundry_llm import AzureFoundryChatAnthropic
 
 def _timeout(read_s: float) -> httpx.Timeout:
     """
-    Request timeout for every client below - without one, a hung upstream call
-    hangs the whole turn forever. For streaming calls `read` is a per-chunk
-    silence limit, not a cap on the whole answer.
+    Request timeout for every Azure client below - without one, a hung
+    upstream call hangs the whole turn forever.
     """
     return httpx.Timeout(connect=10.0, read=read_s, write=30.0, pool=30.0)
 
 
+def _google_chat_model(model_override: Optional[str] = None):
+    return ChatGoogleGenerativeAI(
+        model=model_override or settings.GEMINI_MODEL,
+        google_api_key=settings.GEMINI_API_KEY,
+        temperature=0,
+    )
+
+
+def _azure_chat_model(
+    max_retries: int,
+    timeout_s: float,
+    streaming: bool = False,
+    model_override: Optional[str] = None,
+):
+    deployment = model_override or settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME
+    if not all((
+        settings.AZURE_OPENAI_API_KEY,
+        settings.AZURE_OPENAI_API_BASE,
+        settings.AZURE_OPENAI_MODEL_API_VERSION,
+        deployment,
+    )):
+        raise RuntimeError(
+            "No LLM provider is configured: set GEMINI_API_KEY or configure "
+            "AZURE_OPENAI_API_KEY, AZURE_OPENAI_API_BASE, "
+            "AZURE_OPENAI_MODEL_API_VERSION, and the Azure deployment name."
+        )
+
+    return AzureChatOpenAI(
+        deployment_name=deployment,
+        api_key=settings.AZURE_OPENAI_API_KEY,
+        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
+        api_version=settings.AZURE_OPENAI_MODEL_API_VERSION,
+        reasoning_effort="low",
+        max_retries=max_retries,
+        timeout=_timeout(timeout_s),
+        streaming=streaming,
+    )
+
+
+def _primary_chat_model(
+    max_retries: int,
+    timeout_s: float,
+    streaming: bool = False,
+    model_override: Optional[str] = None,
+):
+    if settings.GEMINI_API_KEY:
+        return _google_chat_model(model_override)
+
+    return _azure_chat_model(
+        max_retries=max_retries,
+        timeout_s=timeout_s,
+        streaming=streaming,
+        model_override=model_override,
+    )
+
+
 def get_structured_llm(temperature: float = 0, max_retries: int = 2):
     """
-    LLM for the two tasks that can switch to Sonnet (SQL generation,
-    why-planner). Model choice controlled by settings.USE_SONNET_MODEL.
+    LLM for SQL generation and why-planning. Gemini is primary; Sonnet remains
+    an explicit option when Gemini is not configured.
     """
+    if settings.GEMINI_API_KEY:
+        return _google_chat_model()
+
     if settings.USE_SONNET_MODEL:
+        if not all((
+            settings.AZURE_SONET_ENDPOINT,
+            settings.AZURE_SONET_API_KEY,
+            settings.AZURE_SONET_MODEL,
+        )):
+            raise RuntimeError(
+                "Sonnet is enabled but not configured: set AZURE_SONET_ENDPOINT, "
+                "AZURE_SONET_API_KEY, and AZURE_SONET_MODEL."
+            )
         return AzureFoundryChatAnthropic(
             model=settings.AZURE_SONET_MODEL,
             azure_endpoint=settings.AZURE_SONET_ENDPOINT,
@@ -56,49 +106,35 @@ def get_structured_llm(temperature: float = 0, max_retries: int = 2):
             timeout=settings.LLM_SQL_REQUEST_TIMEOUT_S,
         )
 
-    return AzureChatOpenAI(
-        deployment_name=settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME,
-        api_key=settings.AZURE_OPENAI_API_KEY,
-        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
-        api_version=settings.AZURE_OPENAI_MODEL_API_VERSION,
-        # temperature=temperature,
-        reasoning_effort='low',  # low reasoning effort for structured tasks
+    return _primary_chat_model(
         max_retries=max_retries,
-        # Non-streaming with reasoning effort (SQL generation, why-planner): longer than the chat default.
-        timeout=_timeout(settings.LLM_SQL_REQUEST_TIMEOUT_S),
+        timeout_s=settings.LLM_SQL_REQUEST_TIMEOUT_S,
     )
 
 
-def get_reasoning_llm(temperature: float = 0, max_retries: int = 2):
+def get_reasoning_llm(
+    temperature: float = 0,
+    max_retries: int = 2,
+    model_override: Optional[str] = None,
+):
     """
-    LLM for the large-llm tasks that don't switch models (intent
-    classification, chart config, why-reframe, why-synthesizer, per-step
-    why-insights). Always the large llm deployment.
+    LLM for intent classification, chart config, why-reframe, why-synthesizer,
+    and other reasoning tasks. Uses Gemini first and Azure OpenAI as fallback.
     """
-    return AzureChatOpenAI(
-        deployment_name=settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME,
-        api_key=settings.AZURE_OPENAI_API_KEY,
-        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
-        api_version=settings.AZURE_OPENAI_MODEL_API_VERSION,
-        reasoning_effort='low',
+    return _primary_chat_model(
         max_retries=max_retries,
-        timeout=_timeout(settings.LLM_REQUEST_TIMEOUT_S),
+        timeout_s=settings.LLM_REQUEST_TIMEOUT_S,
+        model_override=model_override,
     )
 
 
 def get_streaming_llm(temperature: float = 0.3, max_retries: int = 2):
     """
-    LLM for user-facing streamed answers (opening summary/insights,
-    conversational replies, document answers). Always the large llm
-    deployment, with streaming enabled.
+    LLM for user-facing streamed answers. Uses Gemini first and Azure OpenAI
+    as fallback, with streaming enabled for Azure.
     """
-    return AzureChatOpenAI(
-        deployment_name=settings.AZURE_OPENAI_LLM_DEPLOYMENT_NAME,
-        api_key=settings.AZURE_OPENAI_API_KEY,
-        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
-        api_version=settings.AZURE_OPENAI_MODEL_API_VERSION,
-        reasoning_effort='low',
+    return _primary_chat_model(
         max_retries=max_retries,
+        timeout_s=settings.LLM_REQUEST_TIMEOUT_S,
         streaming=True,
-        timeout=_timeout(settings.LLM_REQUEST_TIMEOUT_S),
     )

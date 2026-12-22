@@ -17,26 +17,24 @@ class Settings(BaseSettings):
     ALGORITHM: str = os.getenv("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30))
     REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", 90)) # Add this
-    SOURCE_CONNECTION_STRING: str = os.getenv("SOURCE_CONNECTION_STRING")
-    AZURE_AI_SEARCH_ENDPOINT: str = os.getenv("AZURE_AI_SEARCH_ENDPOINT")
-    AZURE_AI_SEARCH_INDEX_NAME: str = os.getenv("AZURE_AI_SEARCH_INDEX_NAME")
-    AZURE_AI_SEARCH_API_KEY: str = os.getenv("AZURE_AI_SEARCH_API_KEY")
+    SOURCE_CONNECTION_STRING: str = os.getenv("SOURCE_CONNECTION_STRING", "")
+    AZURE_AI_SEARCH_ENDPOINT: str = os.getenv("AZURE_AI_SEARCH_ENDPOINT", "")
+    AZURE_AI_SEARCH_INDEX_NAME: str = os.getenv("AZURE_AI_SEARCH_INDEX_NAME", "")
+    AZURE_AI_SEARCH_API_KEY: str = os.getenv("AZURE_AI_SEARCH_API_KEY", "")
     USER_CREATION_KEY: str = os.getenv("USER_CREATION_KEY")
-    AZURE_TENANT_ID: str = os.getenv("AZURE_TENANT_ID")
-    AZURE_CLIENT_ID: str = os.getenv("AZURE_CLIENT_ID")
+    AZURE_TENANT_ID: str = os.getenv("AZURE_TENANT_ID", "")
+    AZURE_CLIENT_ID: str = os.getenv("AZURE_CLIENT_ID", "")
     SOURCE_SCHEMA: str = os.getenv("SOURCE_SCHEMA", "dbo")
 
-    AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY")
-    AZURE_OPENAI_API_BASE: str = os.getenv("AZURE_OPENAI_API_BASE")
-    AZURE_OPENAI_CHAT_DEPLOYMENT_NAME: str = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME")
-    AZURE_OPENAI_MODEL_API_VERSION: str = os.getenv("AZURE_OPENAI_MODEL_API_VERSION", "2023-03-15-preview")
-    AZURE_OPENAI_EMBEDDING_MODEL_NAME: str = os.getenv("AZURE_OPENAI_EMBEDDING_MODEL_NAME", "text-embedding-ada-002")
+    AZURE_OPENAI_API_KEY: str = os.getenv("AZURE_OPENAI_API_KEY", "")
+    AZURE_OPENAI_API_BASE: str = os.getenv("AZURE_OPENAI_API_BASE", "")
+    AZURE_OPENAI_CHAT_DEPLOYMENT_NAME: str = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT_NAME", "")
+    AZURE_OPENAI_MODEL_API_VERSION: str = os.getenv("AZURE_OPENAI_MODEL_API_VERSION", "")
+    AZURE_OPENAI_EMBEDDING_MODEL_NAME: str = os.getenv("AZURE_OPENAI_EMBEDDING_MODEL_NAME", "")
 
-    # The single Azure OpenAI deployment used across the app (see
-    # app.utils.llm_factory) — "large llm": conversation titles, intent
-    # classification, SQL generation, chart config, opening summary/insights,
-    # why-reframe, why-planner, why-synthesizer.
-    AZURE_OPENAI_LLM_DEPLOYMENT_NAME: str = os.getenv("AZURE_OPENAI_LLM_DEPLOYMENT_NAME")
+    AZURE_OPENAI_LLM_DEPLOYMENT_NAME: str = os.getenv("AZURE_OPENAI_LLM_DEPLOYMENT_NAME", "")
+    GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
     SQL_RESULT_MAX_LENGTH: int = int(os.getenv("SQL_RESULT_MAX_LENGTH", 50))
 
@@ -117,12 +115,12 @@ class Settings(BaseSettings):
     # Azure AI Foundry — Claude Sonnet (optional override for SQL generation
     # and the why-pipeline planner — see USE_SONNET_MODEL below)
     AZURE_SONET_ENDPOINT: str = os.getenv("AZURE_SONET_ENDPOINT", "")
-    AZURE_SONET_MODEL: str = os.getenv("AZURE_SONET_MODEL", "claude-sonnet-4-5")
+    AZURE_SONET_MODEL: str = os.getenv("AZURE_SONET_MODEL", "")
     AZURE_SONET_API_KEY: str = os.getenv("AZURE_SONET_API_KEY", "")
 
-    # Toggles which LLM powers SQL generation (nl2sql_service) and the why-pipeline
-    # planner (why_nodes.why_planner): true -> Claude Sonnet via Azure AI Foundry,
-    # false -> the large llm deployment (AZURE_OPENAI_LLM_DEPLOYMENT_NAME).
+    # Toggles which LLM powers SQL generation and the why-pipeline planner:
+    # true -> Claude Sonnet via Azure AI Foundry (when Gemini is not configured),
+    # false -> the primary LLM (Gemini, or Azure OpenAI as fallback).
     USE_SONNET_MODEL: bool = os.getenv("USE_SONNET_MODEL", "false").strip().lower() == "true"
 
     # Base host for the semantic intelligence layer (ontology terms + why-rules)
@@ -130,7 +128,7 @@ class Settings(BaseSettings):
         "SEMANTIC_LAYER_BASE_URL",
         "https://cogitx-semantic-intelligence-backend.azurewebsites.net"
     )
-    SEMANTIC_LAYER_API_KEY: str = os.getenv("SEMANTIC_LAYER_API_KEY")
+    SEMANTIC_LAYER_API_KEY: str = os.getenv("SEMANTIC_LAYER_API_KEY", "")
 
     # Workspace scoping for the structured/unstructured/auto context endpoints.
     # Must be set in .env — no sensible default across environments.
@@ -143,7 +141,7 @@ class Settings(BaseSettings):
     AZURE_STORAGE_CONNECTION_STRING: str = os.getenv("AZURE_STORAGE_CONNECTION_STRING", "")
     AZURE_STORAGE_ACCOUNT_URL: str = os.getenv("AZURE_STORAGE_ACCOUNT_URL", "")
     AZURE_STORAGE_ACCOUNT_KEY: str = os.getenv("AZURE_STORAGE_ACCOUNT_KEY", "")
-    AZURE_BLOB_CONTAINER: str = os.getenv("AZURE_BLOB_CONTAINER", "edipptstorage")
+    AZURE_BLOB_CONTAINER: str = os.getenv("AZURE_BLOB_CONTAINER", "")
     # "true" -> permanent public blob URLs; otherwise time-limited SAS links.
     AZURE_BLOB_PUBLIC: bool = os.getenv("AZURE_BLOB_PUBLIC", "false").strip().lower() == "true"
     AZURE_SAS_EXPIRY_HOURS: int = int(os.getenv("AZURE_SAS_EXPIRY_HOURS", 168))

@@ -7,30 +7,41 @@ from app.core.config import settings
 
 log = logging.getLogger(__name__)
 
-# Initialize Azure OpenAI embeddings
-try:
-    embeddings = AzureOpenAIEmbeddings(
-        azure_endpoint=settings.AZURE_OPENAI_API_BASE,
-        api_key=settings.AZURE_OPENAI_API_KEY,
-        azure_deployment=settings.AZURE_OPENAI_EMBEDDING_MODEL_NAME,
-        api_version="2024-02-01"
-    )
-    EMBEDDING_DIMENSIONS = 1536
-except Exception as e:
-    log.error(f"Failed to initialize Azure OpenAI Embeddings: {e}")
-    embeddings = None
-    EMBEDDING_DIMENSIONS = 1536
+EMBEDDING_DIMENSIONS = 1536
+embeddings = None
+if (
+    settings.AZURE_OPENAI_API_BASE
+    and settings.AZURE_OPENAI_API_KEY
+    and settings.AZURE_OPENAI_EMBEDDING_MODEL_NAME
+):
+    try:
+        embeddings = AzureOpenAIEmbeddings(
+            azure_endpoint=settings.AZURE_OPENAI_API_BASE,
+            api_key=settings.AZURE_OPENAI_API_KEY,
+            azure_deployment=settings.AZURE_OPENAI_EMBEDDING_MODEL_NAME,
+            api_version="2024-02-01"
+        )
+    except Exception as e:
+        log.error(f"Failed to initialize Azure OpenAI Embeddings: {e}")
+else:
+    log.info("Azure OpenAI embeddings are not configured; feedback search is disabled.")
 
-# Initialize direct search client
-try:
-    search_client = SearchClient(
-        endpoint=settings.AZURE_AI_SEARCH_ENDPOINT,
-        index_name=settings.AZURE_AI_SEARCH_INDEX_NAME,
-        credential=AzureKeyCredential(settings.AZURE_AI_SEARCH_API_KEY)
-    )
-except Exception as e:
-    log.error(f"Failed to initialize Azure Search client: {e}")
-    search_client = None
+search_client = None
+if (
+    settings.AZURE_AI_SEARCH_ENDPOINT
+    and settings.AZURE_AI_SEARCH_API_KEY
+    and settings.AZURE_AI_SEARCH_INDEX_NAME
+):
+    try:
+        search_client = SearchClient(
+            endpoint=settings.AZURE_AI_SEARCH_ENDPOINT,
+            index_name=settings.AZURE_AI_SEARCH_INDEX_NAME,
+            credential=AzureKeyCredential(settings.AZURE_AI_SEARCH_API_KEY)
+        )
+    except Exception as e:
+        log.error(f"Failed to initialize Azure Search client: {e}")
+else:
+    log.info("Azure AI Search is not configured; feedback search is disabled.")
 
 
 def add_feedback_document(
