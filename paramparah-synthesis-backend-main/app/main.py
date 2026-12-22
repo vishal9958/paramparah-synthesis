@@ -52,8 +52,8 @@ origins = [
     "http://localhost:3000",
     "http://localhost:5173",
     "http://localhost:5174",
-    "https://lemon-sand-056c86510.5.azurestaticapps.net"
-      # Add your production domain later
+    "https://lemon-sand-056c86510.5.azurestaticapps.net",
+    "https://paramparah-synthesis-frontend-main.vercel.app",
 ]
 
 app.add_middleware(
