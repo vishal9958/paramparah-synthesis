@@ -38,7 +38,7 @@ async def default_fetch(
     return await asyncio.to_thread(
         asyncio.run,
         nodes.execute_paginated_query(
-            sql, page, page_size, nodes.db,
+            sql, page, page_size,
             search=search, sort_by=sort_by, sort_dir=sort_dir,
             searchable_columns=searchable, sortable_columns=sortable, column_filters=column_filters,
         ),

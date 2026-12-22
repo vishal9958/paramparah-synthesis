@@ -47,13 +47,11 @@ builder = PromptBuilderService()
 # not affected by USE_SONNET_MODEL (see app.utils.llm_factory).
 llm = get_reasoning_llm()
 
-db = get_source_db()
-
 async def execute_paginated_query(
     query: str,
     page: int,
     page_size: int,
-    db_instance,
+    db_instance=None,
     db_type: str = "mssql",
     search: str | None = None,
     sort_by: str | None = None,
@@ -72,6 +70,9 @@ async def execute_paginated_query(
     case) is the plain count + page query. searchable_columns (string columns) is the allowlist for `search` and
     `column_filters`; sortable_columns (any column) is the allowlist for `sort_by`.
     """
+    if db_instance is None:
+        db_instance = get_source_db()
+
     clean_query = query.strip().rstrip(';')
     if search or sort_by or column_filters:
         count_sql = SQLQueryProcessor.generate_filtered_count_query(
@@ -549,7 +550,6 @@ async def chart_generator(state: GraphState) -> GraphState:
                 sql_query,
                 requested_page,
                 requested_page_size,
-                db,
                 search=requested_search,
                 sort_by=requested_sort_by,
                 sort_dir=requested_sort_dir,

@@ -13,17 +13,29 @@ log = logging.getLogger(__name__)
 db_connection: Optional[SQLDatabase] = None
 source_engine = None
 
+
+def _require_source_connection_string() -> str:
+    connection_string = settings.SOURCE_CONNECTION_STRING
+    if not connection_string or not connection_string.strip():
+        raise RuntimeError(
+            "Source database is not configured. Set SOURCE_CONNECTION_STRING "
+            "before querying source data."
+        )
+    return connection_string
+
+
 def get_db_connection():
     """
     Initializes and returns a LangChain SQLDatabase object by manually creating
     a SQLAlchemy engine configured to use a raw ODBC connection string with connection pooling.
     """
     global source_engine
+    connection_string = _require_source_connection_string()
     
     if source_engine is None:
         # Creator function that uses pyodbc.connect directly
         def creator():
-            conn = pyodbc.connect(settings.SOURCE_CONNECTION_STRING, autocommit=True)
+            conn = pyodbc.connect(connection_string, autocommit=True)
             return conn
         
         # Create the SQLAlchemy engine with connection pooling
@@ -56,6 +68,7 @@ def get_source_db():
     If the connection doesn't exist, it creates it (Lazy Initialization).
     """
     global db_connection
+    _require_source_connection_string()
     if db_connection is None:
         log.info("--- Initializing Source DB Connection ---")
         db_connection = get_db_connection()
@@ -71,6 +84,7 @@ def get_source_engine():
     LangChain SQLDatabase wrapper, which doesn't cleanly support that.
     """
     global source_engine
+    _require_source_connection_string()
     if source_engine is None:
         get_db_connection()
     return source_engine

@@ -37,7 +37,6 @@ from app.db.source_db import get_source_db
 log = logging.getLogger(__name__)
 
 builder = PromptBuilderService()
-db = get_source_db()
 
 # Structured-output LLM for SQL generation/correction — model choice
 # controlled by settings.USE_SONNET_MODEL (see app.utils.llm_factory).
@@ -280,8 +279,9 @@ async def run_nl2sql(
         (sets last_error so the loop can correct / retry).
         """
         nonlocal last_error
+        source_db = get_source_db()
         try:
-            rows = db._execute(sql)
+            rows = source_db._execute(sql)
             cap = (
                 result_size_override
                 if result_size_override is not None
@@ -298,7 +298,7 @@ async def run_nl2sql(
             total_rows = len(rows)
             try:
                 count_sql = SQLQueryProcessor.generate_count_query(sql.strip().rstrip(";"))
-                count_res = db._execute(count_sql)
+                count_res = source_db._execute(count_sql)
                 if count_res and len(count_res) > 0:
                     total_rows = count_res[0].get("total_count", total_rows)
             except Exception as count_err:
