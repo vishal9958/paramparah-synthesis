@@ -33,8 +33,7 @@ def create_user(db: Session, user: UserCreate):
     db_user = User(
         email=user.email,
         hashed_password=hashed_password,
-        role=user.role,
-        modules=getattr(user, 'modules', [])  # Get modules from schema if provided
+        role=user.role
     )
     db.add(db_user)
     db.commit()
